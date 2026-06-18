@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c9a96e"/>
+      <stop offset="50%" style="stop-color:#e8d5a3"/>
+      <stop offset="100%" style="stop-color:#a8884a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="95" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+  <circle cx="100" cy="100" r="75" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.3"/>
+  <line x1="100" y1="10" x2="100" y2="30" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <line x1="100" y1="170" x2="100" y2="190" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <line x1="10" y1="100" x2="30" y2="100" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <line x1="170" y1="100" x2="190" y2="100" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <polygon points="100,45 145,100 100,155 55,100" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+  <polygon points="100,60 130,100 100,140 70,100" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.5"/>
+  <line x1="100" y1="75" x2="100" y2="125" stroke="url(#goldGrad)" stroke-width="1" opacity="0.4"/>
+  <line x1="75" y1="100" x2="125" y2="100" stroke="url(#goldGrad)" stroke-width="1" opacity="0.4"/>
+  <circle cx="100" cy="45" r="3" fill="url(#goldGrad)"/>
+  <circle cx="145" cy="100" r="3" fill="url(#goldGrad)"/>
+  <circle cx="100" cy="155" r="3" fill="url(#goldGrad)"/>
+  <circle cx="55" cy="100" r="3" fill="url(#goldGrad)"/>
+</svg>
