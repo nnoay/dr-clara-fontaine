@@ -29,6 +29,7 @@
 
         .hero {
             min-height: 100vh;
+            padding-top: 80px;
             background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
             display: flex;
             align-items: center;
@@ -85,14 +86,14 @@
             position: fixed; top: 0; left: 0; right: 0; z-index: 100;
             padding: 1.2rem 3rem; display: flex; justify-content: space-between;
             align-items: center; backdrop-filter: blur(20px);
-            background: rgba(26, 26, 26, 0.85);
-            border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+            background: rgba(26, 26, 26, 0.92);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.2);
         }
         .nav-logo { font-size: 1.2rem; color: #fff; letter-spacing: 1px; }
         .nav-logo .gold { color: var(--gold); }
         nav ul { list-style: none; display: flex; gap: 2.5rem; }
         nav a {
-            font-family: 'Inter', sans-serif; color: rgba(255,255,255,0.6);
+            font-family: 'Inter', sans-serif; color: rgba(255,255,255,0.85);
             text-decoration: none; font-size: 0.8rem; letter-spacing: 1.5px;
             text-transform: uppercase; font-weight: 400; transition: color 0.3s;
         }
@@ -205,9 +206,9 @@
         footer .gold { color: var(--gold); }
 
         @media (max-width: 800px) {
-            nav { padding: 1rem 1.5rem; flex-direction: column; gap: 0.8rem; }
+            nav { padding: 0.7rem 1rem; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: center; }
             nav ul { gap: 1.2rem; }
-            nav a { font-size: 0.7rem; }
+            nav a { font-size: 0.65rem; letter-spacing: 1px; }
             .hero h1 { font-size: 2.5rem; }
             .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
             .services-grid { grid-template-columns: 1fr; }
