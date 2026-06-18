@@ -11,10 +11,16 @@ db.exec(`
     email TEXT NOT NULL,
     phone TEXT,
     message TEXT NOT NULL,
+    appointment_date TEXT,
+    appointment_time TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     status TEXT DEFAULT 'pending'
   )
 `);
+
+// Migrate existing tables - add columns if missing
+try { db.exec("ALTER TABLE appointments ADD COLUMN appointment_date TEXT"); } catch(e) {}
+try { db.exec("ALTER TABLE appointments ADD COLUMN appointment_time TEXT"); } catch(e) {}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS admins (

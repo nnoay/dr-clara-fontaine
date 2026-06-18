@@ -40,8 +40,9 @@ async function sendEmailNotification(appointment) {
           <tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Nom</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;"><strong>${appointment.name}</strong></td></tr>
           <tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Email</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;">${appointment.email}</td></tr>
           ${appointment.phone ? `<tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Téléphone</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;">${appointment.phone}</td></tr>` : ''}
+          ${appointment.appointment_date ? `<tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Date</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;">${appointment.appointment_date}</td></tr>` : ''}
+          ${appointment.appointment_time ? `<tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Heure</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;">${appointment.appointment_time}</td></tr>` : ''}
           <tr><td style="padding:8px;border-bottom:1px solid #e5ddd0;color:#7a7a7a;">Message</td><td style="padding:8px;border-bottom:1px solid #e5ddd0;">${appointment.message}</td></tr>
-          <tr><td style="padding:8px;color:#7a7a7a;">Date</td><td style="padding:8px;">${new Date().toLocaleDateString('fr-FR')}</td></tr>
         </table>
         <p style="margin-top:20px;font-family:Inter,sans-serif;font-size:12px;color:#7a7a7a;">
           Admin: <a href="https://electrical-phone-tonight-lou.trycloudflare.com/admin">Tableau de bord</a>
@@ -59,7 +60,7 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
-  secret: 'dr-clara-secret-key-2026',
+  secret: 'dr-myriam-secret-key-2026',
   resave: false,
   saveUninitialized: false,
   cookie: { 
@@ -78,20 +79,58 @@ function requireAuth(req, res, next) {
 
 // ============ PUBLIC ENDPOINTS ============
 
+// Get available time slots for a given date
+app.get('/api/slots', (req, res) => {
+  const { date } = req.query;
+  if (!date) return res.status(400).json({ error: 'Date requise' });
+
+  const day = new Date(date + 'T12:00:00').getDay();
+  const isSaturday = day === 6;
+
+  // Generate 1-hour slots
+  let slots = [];
+  if (isSaturday) {
+    for (let h = 9; h < 13; h++) slots.push(`${h.toString().padStart(2,'0')}:00`);
+  } else if (day !== 0) {
+    for (let h = 9; h < 18; h++) slots.push(`${h.toString().padStart(2,'0')}:00`);
+  } else {
+    return res.json({ slots: [] }); // Sunday closed
+  }
+
+  // Get booked slots for this date
+  const booked = db.prepare(
+    'SELECT appointment_time FROM appointments WHERE appointment_date = ?'
+  ).all(date).map(r => r.appointment_time);
+
+  const available = slots.filter(s => !booked.includes(s));
+  res.json({ slots: available, booked });
+});
+
 // Submit appointment
 app.post('/api/appointment', (req, res) => {
-  const { name, email, phone, message } = req.body;
+  const { name, email, phone, message, appointment_date, appointment_time } = req.body;
   
   if (!name || !email || !message) {
     return res.status(400).json({ error: 'Nom, email et message sont requis' });
   }
+  if (!appointment_date || !appointment_time) {
+    return res.status(400).json({ error: 'Date et heure requises' });
+  }
+
+  // Check slot not already taken
+  const existing = db.prepare(
+    'SELECT id FROM appointments WHERE appointment_date = ? AND appointment_time = ?'
+  ).get(appointment_date, appointment_time);
+  if (existing) {
+    return res.status(409).json({ error: 'Ce créneau est déjà réservé' });
+  }
 
   const stmt = db.prepare(
-    'INSERT INTO appointments (name, email, phone, message) VALUES (?, ?, ?, ?)'
+    'INSERT INTO appointments (name, email, phone, message, appointment_date, appointment_time) VALUES (?, ?, ?, ?, ?, ?)'
   );
-  const result = stmt.run(name, email, phone || null, message);
+  const result = stmt.run(name, email, phone || null, message, appointment_date, appointment_time);
   
-  const appointment = { id: result.lastInsertRowid, name, email, phone, message };
+  const appointment = { id: result.lastInsertRowid, name, email, phone, message, appointment_date, appointment_time };
   
   // Send email notification (non-blocking)
   sendEmailNotification(appointment);
@@ -133,7 +172,7 @@ app.get('/api/admin/check', (req, res) => {
 // Get all appointments
 app.get('/api/admin/appointments', requireAuth, (req, res) => {
   const appointments = db.prepare(
-    'SELECT * FROM appointments ORDER BY created_at DESC'
+    'SELECT * FROM appointments ORDER BY appointment_date DESC, appointment_time DESC'
   ).all();
   res.json(appointments);
 });

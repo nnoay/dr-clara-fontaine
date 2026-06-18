@@ -342,11 +342,9 @@
             }
 
             list.innerHTML = appointments.map(a => {
-                const date = new Date(a.created_at + 'Z');
-                const formatted = date.toLocaleDateString('fr-FR', {
-                    day: 'numeric', month: 'long', year: 'numeric',
-                    hour: '2-digit', minute: '2-digit'
-                });
+                const dateStr = a.appointment_date ? new Date(a.appointment_date + 'T12:00:00').toLocaleDateString('fr-FR', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                }) : '';
                 return `
                     <div class="appointment-card">
                         <div class="appointment-info">
@@ -354,7 +352,9 @@
                             <div class="meta">
                                 <span>✉️ ${escHtml(a.email)}</span>
                                 ${a.phone ? `<span>📞 ${escHtml(a.phone)}</span>` : ''}
-                                <span>📅 ${formatted}</span>
+                                ${a.appointment_date ? `<span>📅 ${dateStr}</span>` : ''}
+                                ${a.appointment_time ? `<span>⏰ ${escHtml(a.appointment_time)}</span>` : ''}
+                                <span>📩 ${new Date(a.created_at + 'Z').toLocaleDateString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</span>
                             </div>
                             <div class="message">${escHtml(a.message)}</div>
                         </div>
